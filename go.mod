@@ -3,7 +3,7 @@ module github.com/kumbuka-me/mailbridge
 go 1.27.0
 
 require (
-	github.com/containeroo/httpkit v0.2.0
+	github.com/containeroo/httpkit v0.3.0
 	github.com/containeroo/notifykit v0.13.0
 	github.com/containeroo/tinyflags v0.14.0
 	github.com/prometheus/client_golang v1.25.0
