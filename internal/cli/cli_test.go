@@ -36,7 +36,7 @@ func TestParse(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "127.0.0.1:8080", cfg.ListenAddress)
-	assert.Equal(t, "secret", cfg.APIToken)
+	assert.Equal(t, "secret", cfg.APIToken.Reveal())
 	assert.Equal(t, SMTPTLSStartTLS, cfg.SMTPTLS)
 	assert.Equal(t, 30*time.Second, cfg.SMTPTimeout)
 	assert.Equal(t, 3, cfg.SMTPRetryCount)
@@ -45,6 +45,21 @@ func TestParse(t *testing.T) {
 	assert.True(t, cfg.SMTPRetryJitter)
 	assert.Equal(t, application.BodyFormatText, cfg.BodyFormat)
 	assert.Zero(t, cfg.RateLimit)
+}
+
+func TestSecretOverrides(t *testing.T) {
+	t.Setenv("MAILBRIDGE__SMTP_PASSWORD", "smtp-value")
+	cfg, err := Parse([]string{
+		"--api-token", "token-value",
+		"--smtp-username", "sender",
+		"--smtp-address", "smtp.example.com:587",
+		"--smtp-from", "sender@example.com",
+	}, "test")
+	require.NoError(t, err)
+	assert.Equal(t, "smtp-value", cfg.SMTPPassword.Reveal())
+	overrides := cfg.Overrides.Values()
+	assert.Equal(t, "[REDACTED]", overrides["api-token"])
+	assert.Equal(t, "[REDACTED]", overrides["smtp-password"])
 }
 
 func TestRateLimit(t *testing.T) {

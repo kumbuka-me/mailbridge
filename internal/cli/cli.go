@@ -30,7 +30,7 @@ type Flags struct {
 	// ListenAddress is the TCP address used by the HTTP server.
 	ListenAddress string
 	// APIToken authenticates incoming mail requests.
-	APIToken string
+	APIToken tinyflags.Secret
 	// SMTPAddress is the SMTP server in HOST:PORT form.
 	SMTPAddress string
 	// SMTPFrom is the envelope and message sender mailbox.
@@ -38,7 +38,7 @@ type Flags struct {
 	// SMTPUsername optionally enables SMTP authentication.
 	SMTPUsername string
 	// SMTPPassword is the password paired with SMTPUsername.
-	SMTPPassword string
+	SMTPPassword tinyflags.Secret
 	// SMTPTLS selects STARTTLS, implicit TLS, or no TLS.
 	SMTPTLS SMTPTLSMode
 	// SMTPInsecureSkipVerify disables SMTP certificate verification.
@@ -82,10 +82,9 @@ func Parse(args []string, version string) (flags Flags, err error) {
 		Placeholder("ADDR").
 		Value()
 
-	tf.StringVar(&flags.APIToken, "api-token", "", "Bearer token required for incoming mail requests").
+	tf.SecretVar(&flags.APIToken, "api-token", tinyflags.Secret{}, "Bearer token required for incoming mail requests").
 		Required().
 		Placeholder("TOKEN").
-		OverriddenValueMaskFn(tinyflags.MaskFirstLast).
 		Value()
 	tf.StringVar(&flags.SMTPAddress, "smtp-address", "", "SMTP server address in HOST:PORT form").
 		Required().
@@ -118,8 +117,7 @@ func Parse(args []string, version string) (flags Flags, err error) {
 	tf.StringVar(&flags.SMTPUsername, "smtp-username", "", "SMTP authentication username").
 		AllOrNone("smtp-auth").
 		Value()
-	tf.StringVar(&flags.SMTPPassword, "smtp-password", "", "SMTP authentication password").
-		OverriddenValueMaskFn(tinyflags.MaskFirstLast).
+	tf.SecretVar(&flags.SMTPPassword, "smtp-password", tinyflags.Secret{}, "SMTP authentication password").
 		AllOrNone("smtp-auth").
 		Value()
 	tlsMode := tinyflags.Enum(
